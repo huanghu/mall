@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.macro.mall.dao.OmsOrderRollbackRecordDao">
+    <insert id="insert" parameterType="com.macro.mall.model.OmsOrderRollbackRecord">
+        INSERT INTO oms_order_rollback_record (
+            order_id, order_sn, member_id, rollback_type, status, reason,
+            original_order_status, target_order_status, rollback_amount, original_coupon_id,
+            original_use_integration, original_gain_integration, original_gain_growth,
+            rollback_stock_quantity, stock_before_rollback, operator, operator_id,
+            operation_time, result_description, retry_count, next_retry_time, create_time, update_time
+        ) VALUES (
+            #{orderId}, #{orderSn}, #{memberId}, #{rollbackType}, #{status}, #{reason},
+            #{originalOrderStatus}, #{targetOrderStatus}, #{rollbackAmount}, #{originalCouponId},
+            #{originalUseIntegration}, #{originalGainIntegration}, #{originalGainGrowth},
+            #{rollbackStockQuantity}, #{stockBeforeRollback}, #{operator}, #{operatorId},
+            #{operationTime}, #{resultDescription}, #{retryCount}, #{nextRetryTime}, NOW(), NOW()
+        )
+    </insert>
+
+    <insert id="insertList" parameterType="java.util.List">
+        INSERT INTO oms_order_rollback_record (
+            order_id, order_sn, member_id, rollback_type, status, reason,
+            original_order_status, target_order_status, rollback_amount, original_coupon_id,
+            original_use_integration, original_gain_integration, original_gain_growth,
+            rollback_stock_quantity, stock_before_rollback, operator, operator_id,
+            operation_time, result_description, retry_count, next_retry_time, create_time, update_time
+        ) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.orderId}, #{item.orderSn}, #{item.memberId}, #{item.rollbackType}, #{item.status}, #{item.reason},
+                #{item.originalOrderStatus}, #{item.targetOrderStatus}, #{item.rollbackAmount}, #{item.originalCouponId},
+                #{item.originalUseIntegration}, #{item.originalGainIntegration}, #{item.originalGainGrowth},
+                #{item.rollbackStockQuantity}, #{item.stockBeforeRollback}, #{item.operator}, #{item.operatorId},
+                #{item.operationTime}, #{item.resultDescription}, #{item.retryCount}, #{item.nextRetryTime}, NOW(), NOW()
+            )
+        </foreach>
+    </insert>
+
+    <select id="getById" parameterType="java.lang.Long" resultType="com.macro.mall.model.OmsOrderRollbackRecord">
+        SELECT * FROM oms_order_rollback_record WHERE id = #{id}
+    </select>
+
+    <select id="getByOrderId" parameterType="java.lang.Long" resultType="com.macro.mall.model.OmsOrderRollbackRecord">
+        SELECT * FROM oms_order_rollback_record WHERE order_id = #{orderId} ORDER BY create_time DESC
+    </select>
+
+    <update id="updateStatus" parameterType="java.util.Map">
+        UPDATE oms_order_rollback_record
+        SET status = #{status},
+            result_description = #{resultDescription},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateRetryInfo" parameterType="java.util.Map">
+        UPDATE oms_order_rollback_record
+        SET retry_count = #{retryCount},
+            next_retry_time = #{nextRetryTime},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateProcessResult" parameterType="java.util.Map">
+        UPDATE oms_order_rollback_record
+        SET status = #{status},
+            result_description = #{resultDescription},
+            stock_after_rollback = #{stockAfterRollback},
+            operation_time = #{operationTime},
+            operator = #{operator},
+            operatorId = #{operatorId},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="getRetryRecords" resultType="com.macro.mall.model.OmsOrderRollbackRecord">
+        SELECT * FROM oms_order_rollback_record
+        WHERE status = 0 AND next_retry_time <= NOW()
+        ORDER BY next_retry_time ASC
+    </select>
+
+    <select id="getList" parameterType="java.util.Map" resultType="com.macro.mall.model.OmsOrderRollbackRecord">
+        SELECT * FROM oms_order_rollback_record
+        <where>
+            <if test="orderSn != null and orderSn != ''">
+                AND order_sn LIKE CONCAT('%', #{orderSn}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="rollbackType != null">
+                AND rollback_type = #{rollbackType}
+            </if>
+            <if test="startTime != null">
+                AND create_time >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND create_time <= #{endTime}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" parameterType="java.util.Map" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM oms_order_rollback_record
+        <where>
+            <if test="orderSn != null and orderSn != ''">
+                AND order_sn LIKE CONCAT('%', #{orderSn}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="rollbackType != null">
+                AND rollback_type = #{rollbackType}
+            </if>
+            <if test="startTime != null">
+                AND create_time >= #{startTime}
+            </if>
+            <if test="endTime != null">
+                AND create_time <= #{endTime}
+            </if>
+        </where>
+    </select>
+</mapper>

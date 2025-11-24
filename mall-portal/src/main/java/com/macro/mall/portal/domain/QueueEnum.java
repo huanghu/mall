@@ -15,7 +15,15 @@ public enum QueueEnum {
     /**
      * 消息通知ttl队列
      */
-    QUEUE_TTL_ORDER_CANCEL("mall.order.direct.ttl", "mall.order.cancel.ttl", "mall.order.cancel.ttl");
+    QUEUE_TTL_ORDER_CANCEL("mall.order.direct.ttl", "mall.order.cancel.ttl", "mall.order.cancel.ttl"),
+    /**
+     * 订单回滚队列
+     */
+    QUEUE_ORDER_ROLLBACK("mall.order.rollback.direct", "mall.order.rollback", "mall.order.rollback"),
+    /**
+     * 订单回滚ttl队列
+     */
+    QUEUE_TTL_ORDER_ROLLBACK("mall.order.rollback.direct.ttl", "mall.order.rollback.ttl", "mall.order.rollback.ttl");
 
     /**
      * 交换名称
