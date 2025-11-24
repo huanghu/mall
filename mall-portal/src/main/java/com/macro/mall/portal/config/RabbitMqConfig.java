@@ -76,4 +76,67 @@ public class RabbitMqConfig {
                 .with(QueueEnum.QUEUE_TTL_ORDER_CANCEL.getRouteKey());
     }
 
+    /**
+     * 订单回滚交换机
+     */
+    @Bean
+    DirectExchange rollbackOrderExchange() {
+        return (DirectExchange) ExchangeBuilder
+                .directExchange(QueueEnum.QUEUE_ORDER_ROLLBACK.getExchange())
+                .durable(true)
+                .build();
+    }
+
+    /**
+     * 订单回滚队列
+     */
+    @Bean
+    public Queue rollbackOrderQueue() {
+        return new Queue(QueueEnum.QUEUE_ORDER_ROLLBACK.getName(), true);
+    }
+
+    /**
+     * 订单回滚队列绑定到交换机
+     */
+    @Bean
+    Binding rollbackOrderBinding(DirectExchange rollbackOrderExchange, Queue rollbackOrderQueue) {
+        return BindingBuilder
+                .bind(rollbackOrderQueue)
+                .to(rollbackOrderExchange)
+                .with(QueueEnum.QUEUE_ORDER_ROLLBACK.getRouteKey());
+    }
+
+    /**
+     * 订单回滚TTL交换机
+     */
+    @Bean
+    DirectExchange rollbackOrderTtlExchange() {
+        return (DirectExchange) ExchangeBuilder
+                .directExchange(QueueEnum.QUEUE_TTL_ORDER_ROLLBACK.getExchange())
+                .durable(true)
+                .build();
+    }
+
+    /**
+     * 订单回滚TTL队列
+     */
+    @Bean
+    public Queue rollbackOrderTtlQueue() {
+        return QueueBuilder
+                .durable(QueueEnum.QUEUE_TTL_ORDER_ROLLBACK.getName())
+                .withArgument("x-dead-letter-exchange", QueueEnum.QUEUE_ORDER_ROLLBACK.getExchange())
+                .withArgument("x-dead-letter-routing-key", QueueEnum.QUEUE_ORDER_ROLLBACK.getRouteKey())
+                .build();
+    }
+
+    /**
+     * 订单回滚TTL队列绑定到交换机
+     */
+    @Bean
+    Binding rollbackOrderTtlBinding(DirectExchange rollbackOrderTtlExchange, Queue rollbackOrderTtlQueue) {
+        return BindingBuilder
+                .bind(rollbackOrderTtlQueue)
+                .to(rollbackOrderTtlExchange)
+                .with(QueueEnum.QUEUE_TTL_ORDER_ROLLBACK.getRouteKey());
+    }
 }
